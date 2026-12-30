@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>อนุบาลหลานเจม - GMM Character Fandom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Itim', 'cursive', 'sans-serif'],
+          },
+          colors: {
+            brandDark: '#0f172a',
+            brandOrange: '#f97316',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Itim', sans-serif;
+      background-color: #0b132b;
+      color: #f8fafc;
+    }
+    .hero-gradient {
+      background-image: linear-gradient(to bottom, rgba(11, 19, 43, 0.15), rgba(11, 19, 43, 0.45)), url('https://www.gemmhouse.com/assets/assets/app-icons/logo_gemnew.c54edbc2bf80bb7effe5061fec3caaf9.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center 62%;
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-orange-500 selection:text-white">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 border-b border-orange-500/20 bg-[#0b132b]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+      <div class="flex items-center gap-2">
+        <img src="https://www.gemmhouse.com/assets/assets/app-icons/logo_gemnew.c54edbc2bf80bb7effe5061fec3caaf9.svg" alt="GEMMHOUSE" class="h-8 w-8 rounded-full bg-white p-1" onerror="this.style.display='none'" />
+        <span class="text-lg font-bold text-orange-400">อนุบาลหลานเจม</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <select id="tzSelect" onchange="changeTimeZone()" class="rounded-full border border-orange-400/40 bg-slate-900 px-3 py-1.5 text-slate-100 outline-none focus:border-orange-400">
+          <option value="Asia/Bangkok">🇹🇭 Thailand only</option>
+          <option value="local">🕒 My Time</option>
+          <option value="Asia/Tokyo">🇯🇵 Tokyo</option>
+          <option value="Asia/Seoul">🇰🇷 Seoul</option>
+          <option value="Asia/Singapore">🇸🇬 Singapore</option>
+          <option value="Asia/Taipei">🇹🇼 Taipei</option>
+          <option value="Europe/London">🇬🇧 London</option>
+          <option value="America/New_York">🇺🇸 New York</option>
+        </select>
+        <button id="langBtn" onclick="toggleLanguage()" class="rounded-full border border-orange-400/40 bg-slate-900 px-3 py-1.5 text-slate-100 hover:bg-slate-800">
+          🗣️ TH / EN
+        </button>
+        <button onclick="openInstallModal()" class="rounded-full bg-orange-500 px-3 py-1.5 font-medium text-white hover:bg-orange-600">
+          📲 <span data-i18n="installBtn">วิธีติดตั้งแอป</span>
+        </button>
+        <button onclick="refreshFromSheets()" class="rounded-full border border-orange-400/40 bg-slate-900 px-3 py-1.5 text-orange-300 hover:bg-slate-800" title="รีเฟรชข้อมูลจาก Google Sheets">
+          🔄
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl space-y-8 px-4 py-6">
+    <!-- Capsule Header -->
+    <div class="rounded-full border border-orange-300/60 bg-[#fff7ed] px-6 py-4 text-center shadow-sm">
+      <h1 class="text-2xl font-bold text-[#9a3412] sm:text-3xl">อนุบาลหลานเจม</h1>
+      <p class="text-sm text-[#c2410c] sm:text-base">GMM Character Fandom</p>
+    </div>
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl border border-orange-400/30 bg-slate-900 shadow-lg">
+      <div class="hero-gradient h-48 w-full sm:h-64"></div>
+    </section>
+
+    <!-- Event Upcoming -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-orange-400 sm:text-2xl">EVENT UPCOMING!</h2>
+          <p id="tzLabel" class="text-sm text-slate-300">คิวงานอัปเดตล่าสุดจาก Google Sheets</p>
+        </div>
+        <span id="sheetStatus" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs text-slate-300">กำลังโหลด...</span>
+      </div>
+      <div id="upcomingContainer" class="hide-scrollbar flex gap-4 overflow-x-auto pb-2"></div>
+    </section>
+
+    <!-- Mascots Section -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white sm:text-2xl" data-i18n="mascotTitle">รู้จักเหล่าหลานๆ GMM</h2>
+          <p class="text-sm text-slate-300" data-i18n="mascotSub">กดปุ่มดาว ☆ เพื่อบุ๊คมาร์กหลานให้ขึ้นมาอยู่ด้านบนสุด</p>
+        </div>
+        <select id="mascotFilter" onchange="renderMascots()" class="rounded-full border border-orange-400/40 bg-slate-900 px-4 py-2 text-sm text-white outline-none">
+          <option value="all">หลานๆ ทั้งหมด</option>
+          <option value="bookmarked">เฉพาะที่บุ๊คมาร์ก ★</option>
+        </select>
+      </div>
+      <div id="mascotGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- About GEMMHOUSE -->
+    <section class="rounded-3xl border border-orange-400/30 bg-slate-900/90 p-6 shadow-md">
+      <div class="mb-4 flex items-center gap-3">
+        <img src="https://www.gemmhouse.com/assets/assets/app-icons/logo_gemnew.c54edbc2bf80bb7effe5061fec3caaf9.svg" alt="GEMMHOUSE" class="h-10 w-10 rounded-full bg-white p-1" onerror="this.style.display='none'" />
+        <h2 class="text-xl font-bold text-white sm:text-2xl">เกี่ยวกับ GEMMHOUSE</h2>
+      </div>
+      <div class="space-y-1 text-sm text-slate-200 sm:text-base">
+        <p>A PLACE FULL OF FLAVOR AND FUN</p>
+        <p>📅 OPEN DAILY</p>
+        <p>⏳ 9 am - 9 pm</p>
+        <p>📍 2nd Floor, GMM Grammy Place</p>
+        <p class="text-orange-300">#GEMMHOUSE #GMMTV</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Event Detail Modal -->
+  <div id="eventDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border border-orange-400/40 bg-slate-900 p-6 shadow-2xl">
+      <div class="mb-4 flex items-start justify-between gap-2">
+        <h3 id="modalEventTitle" class="text-xl font-bold text-white"></h3>
+        <button onclick="closeModal('eventDetailModal')" class="rounded-full bg-slate-800 px-3 py-1 text-slate-300 hover:bg-slate-700">✕</button>
+      </div>
+      <div id="modalEventBody" class="space-y-3 text-sm text-slate-200"></div>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen Modal -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-orange-400/40 bg-slate-900 p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-xl font-bold text-orange-400">Add to Home Screen</h3>
+        <button onclick="closeModal('installModal')" class="rounded-full bg-slate-800 px-3 py-1 text-slate-300 hover:bg-slate-700">✕</button>
+      </div>
+      <div class="space-y-4 text-sm text-slate-200">
+        <div class="rounded-2xl border border-slate-700 bg-slate-800/60 p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="font-bold text-white">iPhone / iPad</span>
+            <span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs text-amber-300">Safari</span>
+          </div>
+          <ol class="list-decimal space-y-1 pl-5 text-slate-300">
+            <li>เปิดเว็บไซต์นี้ใน <b>Safari</b> แล้วแตะปุ่ม <b>Share (แชร์)</b></li>
+            <li>เลือก <b>Add to Home Screen (เพิ่มไปยังหน้าจอโฮม)</b></li>
+            <li>แตะ <b>Add (เพิ่ม)</b> เพื่อใช้งานเหมือนแอป</li>
+          </ol>
+        </div>
+        <div class="rounded-2xl border border-slate-700 bg-slate-800/60 p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="font-bold text-white">Android</span>
+            <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-300">Chrome</span>
+          </div>
+          <ol class="list-decimal space-y-1 pl-5 text-slate-300">
+            <li>เปิดเว็บไซต์นี้ใน <b>Chrome</b> แล้วแตะเมนู <b>⋮</b></li>
+            <li>เลือก <b>Add to Home screen (เพิ่มลงในหน้าจอหลัก)</b></li>
+            <li>แตะ <b>Install / Add</b> เพื่อสร้างทางลัด</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ลิงก์ Google Apps Script Web App ของคุณ
+    const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxBMHpjY4eG7-1SLsJyLKhgYEmaZBz56KXaCd8S4GnGsAKRyu7y2XpSUcc5XCI1JsfgGw/exec";
+
+    const DEFAULT_MASCOTS = [
+      { id: 'polcasan', name: 'โฟก้าซัง (Polcasan)', pair: 'เต - นิว', emoji: '🐻‍❄️' },
+      { id: 'lunar', name: 'LUNAR (ลูน่า)', pair: 'น้ำตาล - ฟิล์ม', emoji: '🌙' },
+      { id: 'kingman', name: 'KING MAN (คิงแมน)', pair: 'คริส - สิงโต', emoji: '👑' },
+      { id: 'babii', name: 'BABII (เบบี้)', pair: 'ออฟ - กัน', emoji: '🍼' },
+      { id: 'mrsaturn', name: 'MR. SATURN WORLD', pair: 'เอิร์ท - มิกซ์', emoji: '🪐' },
+      { id: 'yuzumumu', name: 'YUZU MUMU (ยูซุ มูมู)', pair: 'จิมมี่ - ซี', emoji: '🍊' },
+      { id: 'permpoon', name: 'PERMPOON (เพิ่มพูน)', pair: 'ปอนด์ - ภูวินทร์', emoji: '🐼' }
+    ];
+
+    const DEFAULT_EVENTS = [
+      {
+        id: 'ev001',
+        title: 'Polcasan Greet & Meet หน้าตึก GMM',
+        date: '2026-12-30',
+        time: '14:00 - 15:30',
+        location: 'GMM Grammy Place',
+        status: 'open',
+        mascotIds: ['polcasan'],
+        hashtags: '#Polcasan #GMMTV'
+      },
+      {
+        id: 'ev002',
+        title: 'LUNAR Mini Fan Sign หน้าตึก GMM',
+        date: '2026-12-30',
+        time: '16:00 - 17:30',
+        location: 'GMM Grammy Place',
+        status: 'open',
+        mascotIds: ['lunar'],
+        hashtags: '#LUNAR #GMMTV'
+      },
+      {
+        id: 'ev003',
+        title: 'ไลฟ์สดส่งท้ายปีกับหลานๆ',
+        date: '2026-12-31',
+        time: '19:00 - 20:30',
+        location: 'GEMMHOUSE',
+        status: 'open',
+        mascotIds: ['polcasan', 'lunar'],
+        hashtags: '#GEMMHOUSE #GMMTV'
+      }
+    ];
+
+    let events = [];
+    let currentLang = localStorage.getItem('gemmhouse_lang') || 'th';
+    let currentTZ = localStorage.getItem('gemmhouse_tz') || 'Asia/Bangkok';
+    let bookmarks = JSON.parse(localStorage.getItem('gemmhouse_bookmarks') || '[]');
+
+    function getActiveTimeZone() {
+      if (currentTZ === 'local') {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone;
+      }
+      return currentTZ;
+    }
+
+    function changeTimeZone() {
+      currentTZ = document.getElementById('tzSelect').value;
+      localStorage.setItem('gemmhouse_tz', currentTZ);
+      renderUpcoming();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'th' ? 'en' : 'th';
+      localStorage.setItem('gemmhouse_lang', currentLang);
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const dict = {
+        th: {
+          installBtn: 'วิธีติดตั้งแอป',
+          mascotTitle: 'รู้จักเหล่าหลานๆ GMM',
+          mascotSub: 'กดปุ่มดาว ☆ เพื่อบุ๊คมาร์กหลานให้ขึ้นมาอยู่ด้านบนสุด'
+        },
+        en: {
+          installBtn: 'Install App',
+          mascotTitle: 'Meet GMM Mascots',
+          mascotSub: 'Tap ☆ to bookmark your favorite mascots to the top'
+        }
+      };
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[currentLang][key]) el.textContent = dict[currentLang][key];
+      });
+    }
+
+    function toggleMascotBookmark(id, e) {
+      if (e) e.stopPropagation();
+      if (bookmarks.includes(id)) {
+        bookmarks = bookmarks.filter(x => x !== id);
+      } else {
+        bookmarks.push(id);
+      }
+      localStorage.setItem('gemmhouse_bookmarks', JSON.stringify(bookmarks));
+      renderMascots();
+    }
+
+    function getEventMascotIds(ev) {
+      if (Array.isArray(ev.mascotIds)) return ev.mascotIds;
+      if (typeof ev.mascotIds === 'string' && ev.mascotIds.trim()) {
+        return ev.mascotIds.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function formatDisplayTime(dateStr, timeStr) {
+      if (!dateStr || !timeStr) return `${dateStr || ''} ${timeStr || ''}`.trim();
+      const tz = getActiveTimeZone();
+      if (tz === 'Asia/Bangkok') return `${dateStr} • ⏰ ${timeStr} (ICT)`;
+      return `${dateStr} • ⏰ ${timeStr} (${tz})`;
+    }
+
+    function renderUpcoming() {
+      const container = document.getElementById('upcomingContainer');
+      const tzLabel = document.getElementById('tzLabel');
+      tzLabel.textContent = `Time Zone: ${getActiveTimeZone()}`;
+
+      if (!events.length) {
+        container.innerHTML = `<div class="w-full rounded-2xl border border-slate-700 bg-slate-900/60 p-6 text-center text-slate-400">ยังไม่มีคิวงานในขณะนี้</div>`;
+        return;
+      }
+
+      container.innerHTML = events.map(ev => {
+        const ids = getEventMascotIds(ev);
+        const firstMascot = DEFAULT_MASCOTS.find(m => m.id === ids[0]);
+        const isClosed = String(ev.status || '').toLowerCase() === 'closed';
+        const badgeText = isClosed ? '⚫ งานปิด' : '🟢 งานเปิด';
+        const badgeClass = isClosed ? 'bg-slate-700 text-white' : 'bg-emerald-500/20 text-emerald-300';
+        return `
+          <div onclick="openEventDetail('${ev.id}')" class="min-w-[270px] cursor-pointer rounded-3xl border border-orange-400/30 bg-slate-900 p-4 transition hover:-translate-y-0.5 hover:border-orange-400">
+            <div class="mb-3 flex items-center justify-between">
+              <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-800 text-2xl">${firstMascot ? firstMascot.emoji : '✨'}</div>
+              <span class="rounded-full px-3 py-1 text-xs font-medium ${badgeClass}">${badgeText}</span>
+            </div>
+            <p class="text-sm text-orange-300">${firstMascot ? firstMascot.name : 'GMM Mascot'}</p>
+            <h3 class="mt-0.5 line-clamp-1 text-lg font-bold text-white">${ev.title || '-'}</h3>
+            <p class="mt-2 text-xs text-slate-300">📅 ${formatDisplayTime(ev.date, ev.time)}</p>
+            <p class="mt-1 text-xs text-slate-300">📍 ${ev.location || '-'}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEventDetail(eventId) {
+      const ev = events.find(x => String(x.id) === String(eventId));
+      if (!ev) return;
+      document.getElementById('modalEventTitle').textContent = ev.title || 'รายละเอียดงาน';
+      const ids = getEventMascotIds(ev);
+      const mascotNames = ids.map(id => {
+        const m = DEFAULT_MASCOTS.find(x => x.id === id);
+        return m ? `${m.emoji} ${m.name}` : id;
+      }).join(', ');
+      const hashtags = ev.hashtags ? `<p class="pt-2 text-orange-300">${ev.hashtags}</p>` : '';
+      document.getElementById('modalEventBody').innerHTML = `
+        <p><b>📅 วันที่:</b> ${ev.date || '-'}</p>
+        <p><b>⏰ เวลา:</b> ${ev.time || '-'}</p>
+        <p><b>📍 สถานที่:</b> ${ev.location || '-'}</p>
+        <p><b>🧸 หลานที่ร่วมงาน:</b> ${mascotNames || '-'}</p>
+        ${hashtags}
+      `;
+      const modal = document.getElementById('eventDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderMascots() {
+      const filter = document.getElementById('mascotFilter').value;
+      let list = [...DEFAULT_MASCOTS];
+      list.sort((a, b) => {
+        const aBook = bookmarks.includes(a.id) ? 1 : 0;
+        const bBook = bookmarks.includes(b.id) ? 1 : 0;
+        return bBook - aBook;
+      });
+      if (filter === 'bookmarked') {
+        list = list.filter(m => bookmarks.includes(m.id));
+      }
+      const grid = document.getElementById('mascotGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-700 bg-slate-900/50 p-6 text-center text-slate-400">ยังไม่มีหลานที่บุ๊คมาร์กไว้</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(m => {
+        const isBook = bookmarks.includes(m.id);
+        const count = events.filter(ev => getEventMascotIds(ev).includes(m.id)).length;
+        return `
+          <div class="relative flex items-center gap-4 rounded-3xl border ${isBook ? 'border-orange-400 bg-slate-800/90' : 'border-orange-400/20 bg-slate-900'} p-4 transition hover:border-orange-400">
+            <button onclick="toggleMascotBookmark('${m.id}', event)" class="absolute right-4 top-4 text-xl ${isBook ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300'}" title="บุ๊คมาร์ก">
+              ${isBook ? '★' : '☆'}
+            </button>
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-800 text-3xl">${m.emoji}</div>
+            <div>
+              <h3 class="pr-6 text-lg font-bold text-white">${m.name}</h3>
+              <p class="text-sm text-orange-300">${m.pair}</p>
+              <p class="mt-1 text-xs text-slate-400">📅 ${count} คิวงาน</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openInstallModal() {
+      const m = document.getElementById('installModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function fetchEventsFromSheets() {
+      const statusEl = document.getElementById('sheetStatus');
+      statusEl.textContent = 'กำลังอัปเดตจากชีต...';
+      try {
+        const res = await fetch(SHEETS_WEB_APP_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        const rawList = Array.isArray(data) ? data : (data.events || []);
+        if (rawList.length > 0) {
+          events = rawList.map(item => ({
+            ...item,
+            mascotIds: getEventMascotIds(item)
+          }));
+          localStorage.setItem('gemmhouse_events_cache', JSON.stringify(events));
+          statusEl.textContent = '✅ ซิงก์ Google Sheets แล้ว';
+        } else {
+          throw new Error('Empty sheet');
+        }
+      } catch (err) {
+        const cached = localStorage.getItem('gemmhouse_events_cache');
+        events = cached ? JSON.parse(cached) : DEFAULT_EVENTS;
+        statusEl.textContent = 'ℹ️ ใช้ข้อมูลแคช/ตัวอย่าง';
+      }
+      renderUpcoming();
+      renderMascots();
+    }
+
+    function refreshFromSheets() {
+      fetchEventsFromSheets();
+    }
+
+    document.getElementById('tzSelect').value = currentTZ;
+    applyLanguage();
+    fetchEventsFromSheets();
+  </script>
+</body>
+</html>
