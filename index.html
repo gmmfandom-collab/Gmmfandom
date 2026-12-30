@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>อนุบาลหลานเจม | GMM Character Fandom & GEMMHOUSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Capsule Pill Header -->
+    <header class="pill-header">
+      <div class="brand">
+        <div class="logo-circle">GH</div>
+        <div>
+          <h1>อนุบาลหลานเจม</h1>
+          <p class="subtitle">GMM Character Fandom &amp; GEMMHOUSE</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="btn btn-ghost" title="สลับโหมดมืด/สว่าง">🌙</button>
+        <button id="adminToggle" class="btn btn-outline">โหมดแอดมิน</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="home">หน้าแรก &amp; ตารางงาน</button>
+      <button class="tab" data-tab="mascots">หลานๆ (34)</button>
+      <button class="tab" data-tab="gemmhouse">GEMMHOUSE &amp; ตราปั้ม</button>
+    </nav>
+
+    <!-- TAB 1: HOME & SCHEDULE -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2>EVENT UPCOMING! (3 วันข้างหน้า)</h2>
+          <div class="carousel-controls">
+            <button id="prevSlide" class="btn btn-sm">‹</button>
+            <button id="nextSlide" class="btn btn-sm">›</button>
+          </div>
+        </div>
+        <div id="upcomingCarousel" class="carousel"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>ตารางงานหลาน</h2>
+          <button id="addEventBtn" class="btn btn-primary admin-only">+ เพิ่มงาน</button>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div id="eventList" class="event-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MASCOTS -->
+    <section id="tab-mascots" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>รายชื่อหลาน (GMMTV Mascots)</h2>
+          <input id="mascotSearch" type="search" class="input" placeholder="ค้นหาชื่อหลาน..." />
+        </div>
+        <div id="mascotGrid" class="mascot-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GEMMHOUSE & STAMPS -->
+    <section id="tab-gemmhouse" class="tab-panel">
+      <div class="card">
+        <h2>GEMMHOUSE Cafe &amp; Store</h2>
+        <p><strong>ที่ตั้ง:</strong> ชั้น 2 GMM Grammy Place (เปิดทุกวัน 09:00 – 21:00 น.)</p>
+        <div class="social-links">
+          <a href="https://www.gemmhouse.com/" target="_blank" rel="noopener" class="btn btn-primary">จองคิว / เว็บไซต์</a>
+          <a href="https://x.com" target="_blank" rel="noopener" class="btn btn-outline">X</a>
+          <a href="https://www.instagram.com" target="_blank" rel="noopener" class="btn btn-outline">Instagram</a>
+          <a href="https://www.tiktok.com" target="_blank" rel="noopener" class="btn btn-outline">TikTok</a>
+          <a href="https://www.facebook.com" target="_blank" rel="noopener" class="btn btn-outline">Facebook</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ตราปั้มประจำวัน (สูงสุด 3 หลาน/วัน)</h2>
+        <div class="stamp-controls">
+          <input id="stampDate" type="date" class="input" />
+          <select id="stampMascot" class="input"></select>
+          <button id="addStampBtn" class="btn btn-primary">ปั้มตรา</button>
+        </div>
+        <div id="stampSummary" class="stamp-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Day / Event Popup Modal -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">รายละเอียด</h3>
+        <button id="closeModal" class="btn btn-sm">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
